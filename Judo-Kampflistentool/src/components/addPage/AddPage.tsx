@@ -157,7 +157,14 @@ export default function AddPage() {
 
   return (
     <>
-      <div>AddPage</div>
+      <div>
+        <h3>Neue/n Kämpfer/in hinzufügen</h3>
+        <div>
+          <input placeholder="Vorname" value={firstnameEntry} onChange={(e) => setFirstnameEntry(e.target.value)} />
+          <input placeholder="Nachname" value={lastnameEntry} onChange={(e) => setLastnameEntry(e.target.value)} />
+          
+        </div>
+      </div>
     </>
   );
 }
