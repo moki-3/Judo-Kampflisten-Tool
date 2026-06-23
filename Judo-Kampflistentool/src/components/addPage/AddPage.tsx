@@ -1,9 +1,9 @@
 import type { InsHTMLAttributes } from "react";
 import "./addPage.css";
-import { use, useState } from "react";
+import { use, useState, useMemo } from "react";
 
 interface Verein {
-  name: String;
+  name: string;
 }
 
 interface Altersklasse {
@@ -30,7 +30,7 @@ export default function AddPage() {
 
   const addFighter = (newFighter: Fighter) => {
     setFighters((prev) =>
-      prev.includes(newFighter) ? prev : [...fighters, newFighter],
+      prev.includes(newFighter) ? prev : [...prev, newFighter],
     );
   };
 
@@ -60,7 +60,7 @@ export default function AddPage() {
     setAltersklassen((prev) =>
       prev.includes(newAltersklasse)
         ? prev
-        : [...altersklassen, newAltersklasse],
+        : [...prev, newAltersklasse],
     );
   };
 
@@ -76,7 +76,7 @@ export default function AddPage() {
     setGewichtsklassen((prev) =>
       prev.includes(newGewichtsklasse)
         ? prev
-        : [...gewichtsklassen, newGewichtsklasse],
+        : [...prev, newGewichtsklasse],
     );
   };
 
@@ -92,7 +92,7 @@ export default function AddPage() {
       name: vereinsName,
     };
     setVereine((prev) =>
-      prev.includes(newVerein) ? prev : [...vereine, newVerein],
+      prev.includes(newVerein) ? prev : [...prev, newVerein],
     );
   };
 
@@ -161,7 +161,17 @@ export default function AddPage() {
     es sie bei einem fighter hinzugefügt werden.
   */
 
-  
+  const [isVereinFocused, setIsVereinFocused] = useState(false);
+  const [isGewichtFocused, setIsGewichtFocused] = useState(false);
+  const [isAlterFocused, setIsAlterFocused] = useState(false);
+
+  const filteredVereinSuggestions = useMemo(() => {
+    if (!vereinEntry) return vereine;
+    return vereine.filter((v) =>
+      v.name.toLowerCase().includes(vereinEntry.toLowerCase()),
+    );
+  }, [vereinEntry]);
+  const showVereineSuggestions = isVereinFocused && filteredVereinSuggestions.length > 0;
 
   return (
     <>
@@ -178,7 +188,26 @@ export default function AddPage() {
             value={lastnameEntry}
             onChange={(e) => setLastnameEntry(e.target.value)}
           />
-          {/* <input placeholder="Verein" value={vereinEntry} */}
+          <input
+            placeholder="Verein"
+            value={vereinEntry}
+            onChange={(e) => setVereinEntry(e.target.value)}
+            onFocus={() => setIsVereinFocused(true)}
+            onBlur={() => setTimeout(() => setIsVereinFocused(false), 100)}
+          />
+          {showVereineSuggestions && (
+            <div>
+              {filteredVereinSuggestions.map(v => (
+                  <div
+                    key={v.name}
+                    onMouseDown={() => setVereinEntry(v.name)}
+                    >
+                      {v.name}
+                      
+                      </div>
+              ))}
+              </div>
+          )}
         </div>
       </div>
     </>
