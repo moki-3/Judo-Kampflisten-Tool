@@ -28,9 +28,7 @@ export default function AddPage() {
   const [gewichtsklassen, setGewichtsklassen] = useState<Gewichtsklasse[]>([]);
   const [fighters, setFighters] = useState<Fighter[]>([]);
 
-  const addFighter = (
-    newFighter: Fighter
-  ) => {
+  const addFighter = (newFighter: Fighter) => {
     setFighters((prev) =>
       prev.includes(newFighter) ? prev : [...fighters, newFighter],
     );
@@ -110,22 +108,31 @@ export default function AddPage() {
   const [notAllError, setNotAllError] = useState(false);
 
   const add = () => {
-    if(!firstnameEntry.trim() || !lastnameEntry.trim() || !vereinEntry.trim() || altersklasseEntry === 0 || gewichtsklasseEntry === 0){
+    if (
+      !firstnameEntry.trim() ||
+      !lastnameEntry.trim() ||
+      !vereinEntry.trim() ||
+      altersklasseEntry === 0 ||
+      gewichtsklasseEntry === 0
+    ) {
       setNotAllError(true);
       return;
     }
     setNotAllError(false);
 
-
     addVerein(vereinEntry);
     addGewichtsklasse(gewichtsklasseEntry);
     addAltersklasse(altersklasseEntry);
 
-    const tmpVerein = vereine.find(v => v.name === vereinEntry);
-    const tmpAltersklasse = altersklassen.find(a => a.klasse === "U" + altersklasseEntry);
-    const tmpGewichtsklasse = gewichtsklassen.find(g => g.klasse === gewichtsklasseEntry + "Kg");
+    const tmpVerein = vereine.find((v) => v.name === vereinEntry);
+    const tmpAltersklasse = altersklassen.find(
+      (a) => a.klasse === "U" + altersklasseEntry,
+    );
+    const tmpGewichtsklasse = gewichtsklassen.find(
+      (g) => g.klasse === gewichtsklasseEntry + "Kg",
+    );
 
-    if(!tmpVerein || !tmpAltersklasse || !tmpGewichtsklasse){
+    if (!tmpVerein || !tmpAltersklasse || !tmpGewichtsklasse) {
       return;
     }
 
@@ -134,10 +141,10 @@ export default function AddPage() {
       lastname: lastnameEntry,
       verein: tmpVerein,
       altersklasse: tmpAltersklasse,
-      gewichtsklasse: tmpGewichtsklasse
-    }
+      gewichtsklasse: tmpGewichtsklasse,
+    };
 
-    if(!tmpFigther) return;
+    if (!tmpFigther) return;
 
     addFighter(tmpFigther);
 
@@ -146,7 +153,6 @@ export default function AddPage() {
     setGewichtsklasseEntry(0);
     setLastnameEntry("");
     setVereinEntry("");
-
   };
 
   /*
@@ -155,14 +161,24 @@ export default function AddPage() {
     es sie bei einem fighter hinzugefügt werden.
   */
 
+  
+
   return (
     <>
       <div>
         <h3>Neue/n Kämpfer/in hinzufügen</h3>
         <div>
-          <input placeholder="Vorname" value={firstnameEntry} onChange={(e) => setFirstnameEntry(e.target.value)} />
-          <input placeholder="Nachname" value={lastnameEntry} onChange={(e) => setLastnameEntry(e.target.value)} />
-          
+          <input
+            placeholder="Vorname"
+            value={firstnameEntry}
+            onChange={(e) => setFirstnameEntry(e.target.value)}
+          />
+          <input
+            placeholder="Nachname"
+            value={lastnameEntry}
+            onChange={(e) => setLastnameEntry(e.target.value)}
+          />
+          {/* <input placeholder="Verein" value={vereinEntry} */}
         </div>
       </div>
     </>

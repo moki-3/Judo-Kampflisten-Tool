@@ -1,74 +1,45 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-const allItems = ["Apfel", "Banane", "Kirsche", "Mango"];
+const allSuggestions = ["Apfel", "Banane", "Kirsche", "Mango", "Birne"];
 
 export default function SearchInput() {
   const [value, setValue] = useState("");
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [isFocused, setIsFocused] = useState(false);
 
-  const suggestions = allItems.filter(item =>
-    item.toLowerCase().includes(value.toLowerCase())
-  );
+  const filteredSuggestions = useMemo(() => {
+    if (!value) return allSuggestions;
+    return allSuggestions.filter(item =>
+      item.toLowerCase().includes(value.toLowerCase())
+    );
+  }, [value]);
 
-  const selectItem = (item: string) => {
-    setValue(item);
-    setActiveIndex(-1);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex(prev =>
-        prev < suggestions.length - 1 ? prev + 1 : 0
-      );
-    }
-
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex(prev =>
-        prev > 0 ? prev - 1 : suggestions.length - 1
-      );
-    }
-
-    if (e.key === "Enter" && activeIndex >= 0) {
-      e.preventDefault();
-      selectItem(suggestions[activeIndex]);
-    }
-  };
+  const showSuggestions = isFocused && filteredSuggestions.length > 0;
 
   return (
     <div style={{ position: "relative", width: 300 }}>
       <input
         value={value}
-        onChange={e => {
-          setValue(e.target.value);
-          setActiveIndex(-1);
-        }}
-        onKeyDown={handleKeyDown}
+        onChange={e => setValue(e.target.value)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setTimeout(() => setIsFocused(false), 100)}
         placeholder="Suche..."
       />
 
-      {value && suggestions.length > 0 && (
-        <div
-          style={{
-            position: "absolute",
-            top: "100%",
-            left: 0,
-            right: 0,
-            border: "1px solid #ccc",
-            background: "white",
-            zIndex: 10
-          }}
-        >
-          {suggestions.map((item, index) => (
+      {showSuggestions && (
+        <div style={{
+          position: "absolute",
+          top: "100%",
+          left: 0,
+          right: 0,
+          border: "1px solid #ccc",
+          background: "white",
+          zIndex: 10
+        }}>
+          {filteredSuggestions.map(item => (
             <div
               key={item}
-              onMouseDown={() => selectItem(item)}
-              style={{
-                padding: "8px",
-                cursor: "pointer",
-                background: index === activeIndex ? "#eee" : "white"
-              }}
+              onMouseDown={() => setValue(item)}
+              style={{ padding: 8, cursor: "pointer" }}
             >
               {item}
             </div>
