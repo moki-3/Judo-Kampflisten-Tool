@@ -58,9 +58,7 @@ export default function AddPage() {
       klasse: "U" + alter,
     };
     setAltersklassen((prev) =>
-      prev.includes(newAltersklasse)
-        ? prev
-        : [...prev, newAltersklasse],
+      prev.includes(newAltersklasse) ? prev : [...prev, newAltersklasse],
     );
   };
 
@@ -74,9 +72,7 @@ export default function AddPage() {
       klasse: gewicht + "Kg",
     };
     setGewichtsklassen((prev) =>
-      prev.includes(newGewichtsklasse)
-        ? prev
-        : [...prev, newGewichtsklasse],
+      prev.includes(newGewichtsklasse) ? prev : [...prev, newGewichtsklasse],
     );
   };
 
@@ -108,52 +104,43 @@ export default function AddPage() {
   const [notAllError, setNotAllError] = useState(false);
 
   const add = () => {
-    if (
-      !firstnameEntry.trim() ||
-      !lastnameEntry.trim() ||
-      !vereinEntry.trim() ||
-      altersklasseEntry === 0 ||
-      gewichtsklasseEntry === 0
-    ) {
-      setNotAllError(true);
-      return;
-    }
-    setNotAllError(false);
+  if (
+    !firstnameEntry.trim() ||
+    !lastnameEntry.trim() ||
+    !vereinEntry.trim() ||
+    altersklasseEntry === 0 ||
+    gewichtsklasseEntry === 0
+  ) {
+    setNotAllError(true);
+    return;
+  }
 
-    addVerein(vereinEntry);
-    addGewichtsklasse(gewichtsklasseEntry);
-    addAltersklasse(altersklasseEntry);
+  setNotAllError(false);
 
-    const tmpVerein = vereine.find((v) => v.name === vereinEntry);
-    const tmpAltersklasse = altersklassen.find(
-      (a) => a.klasse === "U" + altersklasseEntry,
-    );
-    const tmpGewichtsklasse = gewichtsklassen.find(
-      (g) => g.klasse === gewichtsklasseEntry + "Kg",
-    );
+  const tmpVerein: Verein = { name: vereinEntry };
+  const tmpAltersklasse: Altersklasse = { klasse: "U" + altersklasseEntry };
+  const tmpGewichtsklasse: Gewichtsklasse = { klasse: gewichtsklasseEntry + "Kg" };
 
-    if (!tmpVerein || !tmpAltersklasse || !tmpGewichtsklasse) {
-      return;
-    }
+  addVerein(vereinEntry);
+  addGewichtsklasse(gewichtsklasseEntry);
+  addAltersklasse(altersklasseEntry);
 
-    const tmpFigther: Fighter = {
-      firstname: firstnameEntry,
-      lastname: lastnameEntry,
-      verein: tmpVerein,
-      altersklasse: tmpAltersklasse,
-      gewichtsklasse: tmpGewichtsklasse,
-    };
-
-    if (!tmpFigther) return;
-
-    addFighter(tmpFigther);
-
-    setAltersklasseEntry(0);
-    setFirstnameEntry("");
-    setGewichtsklasseEntry(0);
-    setLastnameEntry("");
-    setVereinEntry("");
+  const tmpFighter: Fighter = {
+    firstname: firstnameEntry,
+    lastname: lastnameEntry,
+    verein: tmpVerein,
+    altersklasse: tmpAltersklasse,
+    gewichtsklasse: tmpGewichtsklasse,
   };
+
+  addFighter(tmpFighter);
+
+  setAltersklasseEntry(0);
+  setFirstnameEntry("");
+  setGewichtsklasseEntry(0);
+  setLastnameEntry("");
+  setVereinEntry("");
+};
 
   /*
     ich mache nicht, dass Vereine, Altersklassen und Gewichtsklassen manuell
@@ -171,13 +158,32 @@ export default function AddPage() {
       v.name.toLowerCase().includes(vereinEntry.toLowerCase()),
     );
   }, [vereinEntry]);
-  const showVereineSuggestions = isVereinFocused && filteredVereinSuggestions.length > 0;
+  const showVereineSuggestions =
+    isVereinFocused && filteredVereinSuggestions.length > 0;
+
+  const filteredGewichtsSuggestions = useMemo(() => {
+    if (!gewichtsklasseEntry) return gewichtsklassen;
+    return gewichtsklassen.filter((g) =>
+      g.klasse.toLowerCase().includes(gewichtsklasseEntry + ""),
+    );
+  }, [gewichtsklasseEntry]);
+  const showGewichtsSuggestions =
+    isGewichtFocused && filteredGewichtsSuggestions.length > 0;
+
+  const filteredAltersklassen = useMemo(() => {
+    if (!altersklasseEntry) return altersklassen;
+    return altersklassen.filter((a) =>
+      a.klasse.toLowerCase().includes(altersklasseEntry + ""),
+    );
+  }, [altersklasseEntry]);
+  const showAltersklassenSuggestions =
+    isAlterFocused && filteredAltersklassen.length > 0;
 
   return (
     <>
       <div>
         <h3>Neue/n Kämpfer/in hinzufügen</h3>
-        <div >
+        <div>
           <input
             placeholder="Vorname"
             value={firstnameEntry}
@@ -188,29 +194,85 @@ export default function AddPage() {
             value={lastnameEntry}
             onChange={(e) => setLastnameEntry(e.target.value)}
           />
-          <div className="addVereinBox">
-          <input
-            placeholder="Verein"
-            value={vereinEntry}
-            onChange={(e) => setVereinEntry(e.target.value)}
-            onFocus={() => setIsVereinFocused(true)}
-            onBlur={() => setTimeout(() => setIsVereinFocused(false), 100)}
-          />
-          {showVereineSuggestions && (
-            <div>
-              {filteredVereinSuggestions.map(v => (
-                  <div
-                    key={v.name}
-                    onMouseDown={() => setVereinEntry(v.name)}
-                    >
-                      {v.name}
-                      
-                      </div>
-              ))}
+          <div className="input-with-suggestion">
+            <input
+              placeholder="Verein"
+              value={vereinEntry}
+              onChange={(e) => setVereinEntry(e.target.value)}
+              onFocus={() => setIsVereinFocused(true)}
+              onBlur={() => setTimeout(() => setIsVereinFocused(false), 100)}
+            />
+            {showVereineSuggestions && (
+              <div className="suggestions-box">
+                {filteredVereinSuggestions.map((v) => (
+                  <div key={v.name} onMouseDown={() => setVereinEntry(v.name)}>
+                    {v.name}
+                  </div>
+                ))}
               </div>
-          )}
+            )}
+          </div>
+
+          <div className="input-with-suggestion">
+            <input
+              placeholder="Gewichstklasse"
+              type="number"
+              value={gewichtsklasseEntry}
+              onChange={(e) => setGewichtsklasseEntry(e.target.valueAsNumber)}
+              onFocus={() => setIsGewichtFocused(true)}
+              onBlur={() => setTimeout(() => setIsGewichtFocused(false), 100)}
+            />
+            {showGewichtsSuggestions && (
+              <div className="suggestions-box">
+                {filteredGewichtsSuggestions.map((g) => (
+                  <div
+                    key={g.klasse}
+                    onMouseDown={() => setVereinEntry(g.klasse)}
+                  >
+                    {g.klasse}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="input-with-suggestion">
+            <input
+              placeholder="Altersklasse"
+              type="number"
+              value={altersklasseEntry}
+              onChange={(e) => setAltersklasseEntry(e.target.valueAsNumber)}
+              onFocus={() => setIsAlterFocused(true)}
+              onBlur={() => setTimeout(() => setIsAlterFocused(false), 100)}
+            />
+            {showAltersklassenSuggestions && (
+              <div className="suggestions-box">
+                {filteredAltersklassen.map((a) => (
+                  <div
+                    key={a.klasse}
+                    onMouseDown={() => setAltersklasseEntry(a.klasse)}
+                  >
+                    {a.klasse}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
+      </div>
+      <button onClick={add}>Hinzufügen</button>
+      {notAllError && <p>Bitte alle Felder ausfüllen</p>}
+
+      <div>
+        {fighters.map((f) => (
+          <div key={`${f.firstname}-${f.lastname}`}>
+            <h3>{f.firstname}</h3>
+            <h3>{f.lastname}</h3>
+            <p>{f.verein.name}</p>
+            <p>{f.altersklasse.klasse}</p>
+            <p>{f.gewichtsklasse.klasse}</p>
+          </div>
+        ))}
       </div>
     </>
   );
