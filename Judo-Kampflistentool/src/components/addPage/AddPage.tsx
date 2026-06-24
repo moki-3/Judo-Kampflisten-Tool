@@ -177,7 +177,7 @@ export default function AddPage() {
     <>
       <div>
         <h3>Neue/n Kämpfer/in hinzufügen</h3>
-        <div>
+        <div >
           <input
             placeholder="Vorname"
             value={firstnameEntry}
@@ -188,6 +188,7 @@ export default function AddPage() {
             value={lastnameEntry}
             onChange={(e) => setLastnameEntry(e.target.value)}
           />
+          <div className="addVereinBox">
           <input
             placeholder="Verein"
             value={vereinEntry}
@@ -208,6 +209,7 @@ export default function AddPage() {
               ))}
               </div>
           )}
+          </div>
         </div>
       </div>
     </>
