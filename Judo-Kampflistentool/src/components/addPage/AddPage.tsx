@@ -204,6 +204,15 @@ export default function AddPage() {
     add();
   };
 
+  const editFighter = (firstname: string, lastname: string, verein: Verein, gewicht: Gewichtsklasse, alter: Altersklasse) => {
+    removeFighter(firstname, lastname, verein, alter, gewicht);
+    setFirstnameEntry(firstname);
+    setLastnameEntry(lastname);
+    setVereinEntry(verein.name);
+    setGewichtsklasseEntry(parseInt(gewicht.klasse.replace("Kg", ""), 10));
+    setAltersklasseEntry(parseInt(alter.klasse.replace("U", ""), 10));
+  }
+
   return (
     <>
       <form onSubmit={handleSubmit}>
@@ -305,7 +314,7 @@ export default function AddPage() {
             <p>{f.verein.name}</p>
             <p>{f.altersklasse.klasse}</p>
             <p>{f.gewichtsklasse.klasse}</p>
-            <button>Bearbeiten</button>
+            <button onClick={() => editFighter(f.firstname, f.lastname, f.verein, f.gewichtsklasse, f.altersklasse)}>Bearbeiten</button>
           </div>
         ))}
       </div>
