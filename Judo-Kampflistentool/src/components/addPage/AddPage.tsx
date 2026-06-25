@@ -315,6 +315,7 @@ export default function AddPage() {
             <p>{f.altersklasse.klasse}</p>
             <p>{f.gewichtsklasse.klasse}</p>
             <button onClick={() => editFighter(f.firstname, f.lastname, f.verein, f.gewichtsklasse, f.altersklasse)}>Bearbeiten</button>
+            <button onClick={() => removeFighter(f.firstname, f.lastname, f.verein, f.altersklasse, f.gewichtsklasse)}>Löschen</button>
           </div>
         ))}
       </div>
