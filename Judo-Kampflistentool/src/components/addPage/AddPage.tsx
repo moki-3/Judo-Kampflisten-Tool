@@ -30,35 +30,49 @@ export default function AddPage() {
 
   const addFighter = (newFighter: Fighter) => {
     setFighters((prev) =>
-      prev.includes(newFighter) ? prev : [...prev, newFighter],
+      prev.some(
+        (f) =>
+          f.firstname === newFighter.firstname &&
+          f.lastname === newFighter.lastname &&
+          f.verein.name === newFighter.verein.name &&
+          f.altersklasse.klasse === newFighter.altersklasse.klasse &&
+          f.gewichtsklasse.klasse === newFighter.gewichtsklasse.klasse,
+      )
+        ? prev
+        : [...prev, newFighter],
     );
   };
 
   const removeFighter = (
-    firstname: string,
-    lastname: string,
-    verein: Verein,
-    altersklasse: Altersklasse,
-    gewichtsklasse: Gewichtsklasse,
-  ) => {
-    setFighters(
-      fighters.filter(
-        (f) =>
-          f.firstname !== firstname &&
-          f.lastname !== lastname &&
-          f.verein !== verein &&
-          f.altersklasse !== altersklasse &&
-          f.gewichtsklasse !== gewichtsklasse,
-      ),
-    );
-  };
+  firstname: string,
+  lastname: string,
+  verein: Verein,
+  altersklasse: Altersklasse,
+  gewichtsklasse: Gewichtsklasse,
+) => {
+  setFighters((prev) =>
+    prev.filter(
+      (f) =>
+        !(
+          f.firstname === firstname &&
+          f.lastname === lastname &&
+          f.verein.name === verein.name &&
+          f.altersklasse.klasse === altersklasse.klasse &&
+          f.gewichtsklasse.klasse === gewichtsklasse.klasse
+        )
+    )
+  );
+};
 
   const addAltersklasse = (alter: number) => {
     const newAltersklasse: Altersklasse = {
       klasse: "U" + alter,
     };
+
     setAltersklassen((prev) =>
-      prev.includes(newAltersklasse) ? prev : [...prev, newAltersklasse],
+      prev.some((a) => a.klasse === newAltersklasse.klasse)
+        ? prev
+        : [...prev, newAltersklasse],
     );
   };
 
@@ -71,8 +85,11 @@ export default function AddPage() {
     const newGewichtsklasse: Gewichtsklasse = {
       klasse: gewicht + "Kg",
     };
+
     setGewichtsklassen((prev) =>
-      prev.includes(newGewichtsklasse) ? prev : [...prev, newGewichtsklasse],
+      prev.some((g) => g.klasse === newGewichtsklasse.klasse)
+        ? prev
+        : [...prev, newGewichtsklasse],
     );
   };
 
@@ -87,8 +104,9 @@ export default function AddPage() {
     const newVerein: Verein = {
       name: vereinsName,
     };
+
     setVereine((prev) =>
-      prev.includes(newVerein) ? prev : [...prev, newVerein],
+      prev.some((v) => v.name === newVerein.name) ? prev : [...prev, newVerein],
     );
   };
 
@@ -104,43 +122,45 @@ export default function AddPage() {
   const [notAllError, setNotAllError] = useState(false);
 
   const add = () => {
-  if (
-    !firstnameEntry.trim() ||
-    !lastnameEntry.trim() ||
-    !vereinEntry.trim() ||
-    altersklasseEntry === 0 ||
-    gewichtsklasseEntry === 0
-  ) {
-    setNotAllError(true);
-    return;
-  }
+    if (
+      !firstnameEntry.trim() ||
+      !lastnameEntry.trim() ||
+      !vereinEntry.trim() ||
+      altersklasseEntry === 0 ||
+      gewichtsklasseEntry === 0
+    ) {
+      setNotAllError(true);
+      return;
+    }
 
-  setNotAllError(false);
+    setNotAllError(false);
 
-  const tmpVerein: Verein = { name: vereinEntry };
-  const tmpAltersklasse: Altersklasse = { klasse: "U" + altersklasseEntry };
-  const tmpGewichtsklasse: Gewichtsklasse = { klasse: gewichtsklasseEntry + "Kg" };
+    const tmpVerein: Verein = { name: vereinEntry };
+    const tmpAltersklasse: Altersklasse = { klasse: "U" + altersklasseEntry };
+    const tmpGewichtsklasse: Gewichtsklasse = {
+      klasse: gewichtsklasseEntry + "Kg",
+    };
 
-  addVerein(vereinEntry);
-  addGewichtsklasse(gewichtsklasseEntry);
-  addAltersklasse(altersklasseEntry);
+    addVerein(vereinEntry);
+    addGewichtsklasse(gewichtsklasseEntry);
+    addAltersklasse(altersklasseEntry);
 
-  const tmpFighter: Fighter = {
-    firstname: firstnameEntry,
-    lastname: lastnameEntry,
-    verein: tmpVerein,
-    altersklasse: tmpAltersklasse,
-    gewichtsklasse: tmpGewichtsklasse,
+    const tmpFighter: Fighter = {
+      firstname: firstnameEntry,
+      lastname: lastnameEntry,
+      verein: tmpVerein,
+      altersklasse: tmpAltersklasse,
+      gewichtsklasse: tmpGewichtsklasse,
+    };
+
+    addFighter(tmpFighter);
+
+    setAltersklasseEntry(0);
+    setFirstnameEntry("");
+    setGewichtsklasseEntry(0);
+    setLastnameEntry("");
+    setVereinEntry("");
   };
-
-  addFighter(tmpFighter);
-
-  setAltersklasseEntry(0);
-  setFirstnameEntry("");
-  setGewichtsklasseEntry(0);
-  setLastnameEntry("");
-  setVereinEntry("");
-};
 
   /*
     ich mache nicht, dass Vereine, Altersklassen und Gewichtsklassen manuell
@@ -179,11 +199,16 @@ export default function AddPage() {
   const showAltersklassenSuggestions =
     isAlterFocused && filteredAltersklassen.length > 0;
 
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    add();
+  };
+
   return (
     <>
-      <div>
+      <form onSubmit={handleSubmit}>
         <h3>Neue/n Kämpfer/in hinzufügen</h3>
-        <div>
+        <div className="around-inputs">
           <input
             placeholder="Vorname"
             value={firstnameEntry}
@@ -227,7 +252,11 @@ export default function AddPage() {
                 {filteredGewichtsSuggestions.map((g) => (
                   <div
                     key={g.klasse}
-                    onMouseDown={() => setVereinEntry(g.klasse)}
+                    onMouseDown={() =>
+                      setGewichtsklasseEntry(
+                        parseInt(g.klasse.replace("Kg", ""), 10),
+                      )
+                    }
                   >
                     {g.klasse}
                   </div>
@@ -250,7 +279,11 @@ export default function AddPage() {
                 {filteredAltersklassen.map((a) => (
                   <div
                     key={a.klasse}
-                    onMouseDown={() => setAltersklasseEntry(a.klasse)}
+                    onMouseDown={() =>
+                      setAltersklasseEntry(
+                        parseInt(a.klasse.replace("U", ""), 10),
+                      )
+                    }
                   >
                     {a.klasse}
                   </div>
@@ -259,8 +292,9 @@ export default function AddPage() {
             )}
           </div>
         </div>
-      </div>
-      <button onClick={add}>Hinzufügen</button>
+        <button type="submit">Hinzufügen</button>
+      </form>
+
       {notAllError && <p>Bitte alle Felder ausfüllen</p>}
 
       <div>
@@ -271,6 +305,7 @@ export default function AddPage() {
             <p>{f.verein.name}</p>
             <p>{f.altersklasse.klasse}</p>
             <p>{f.gewichtsklasse.klasse}</p>
+            <button>Bearbeiten</button>
           </div>
         ))}
       </div>

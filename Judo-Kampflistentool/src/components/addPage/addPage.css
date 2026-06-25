@@ -16,3 +16,8 @@
     background: "white";
     z-index: 10;
 }
+
+.around-inputs{
+    display: flex;
+    flex-direction: row;
+}
