@@ -44,25 +44,25 @@ export default function AddPage() {
   };
 
   const removeFighter = (
-  firstname: string,
-  lastname: string,
-  verein: Verein,
-  altersklasse: Altersklasse,
-  gewichtsklasse: Gewichtsklasse,
-) => {
-  setFighters((prev) =>
-    prev.filter(
-      (f) =>
-        !(
-          f.firstname === firstname &&
-          f.lastname === lastname &&
-          f.verein.name === verein.name &&
-          f.altersklasse.klasse === altersklasse.klasse &&
-          f.gewichtsklasse.klasse === gewichtsklasse.klasse
-        )
-    )
-  );
-};
+    firstname: string,
+    lastname: string,
+    verein: Verein,
+    altersklasse: Altersklasse,
+    gewichtsklasse: Gewichtsklasse,
+  ) => {
+    setFighters((prev) =>
+      prev.filter(
+        (f) =>
+          !(
+            f.firstname === firstname &&
+            f.lastname === lastname &&
+            f.verein.name === verein.name &&
+            f.altersklasse.klasse === altersklasse.klasse &&
+            f.gewichtsklasse.klasse === gewichtsklasse.klasse
+          ),
+      ),
+    );
+  };
 
   const addAltersklasse = (alter: number) => {
     const newAltersklasse: Altersklasse = {
@@ -204,104 +204,150 @@ export default function AddPage() {
     add();
   };
 
-  const editFighter = (firstname: string, lastname: string, verein: Verein, gewicht: Gewichtsklasse, alter: Altersklasse) => {
+  const editFighter = (
+    firstname: string,
+    lastname: string,
+    verein: Verein,
+    gewicht: Gewichtsklasse,
+    alter: Altersklasse,
+  ) => {
     removeFighter(firstname, lastname, verein, alter, gewicht);
     setFirstnameEntry(firstname);
     setLastnameEntry(lastname);
     setVereinEntry(verein.name);
     setGewichtsklasseEntry(parseInt(gewicht.klasse.replace("Kg", ""), 10));
     setAltersklasseEntry(parseInt(alter.klasse.replace("U", ""), 10));
-  }
+  };
 
   return (
     <>
       <form onSubmit={handleSubmit}>
         <h3>Neue/n Kämpfer/in hinzufügen</h3>
-        <div className="around-inputs">
-          <input
-            placeholder="Vorname"
-            value={firstnameEntry}
-            onChange={(e) => setFirstnameEntry(e.target.value)}
-          />
-          <input
-            placeholder="Nachname"
-            value={lastnameEntry}
-            onChange={(e) => setLastnameEntry(e.target.value)}
-          />
-          <div className="input-with-suggestion">
-            <input
-              placeholder="Verein"
-              value={vereinEntry}
-              onChange={(e) => setVereinEntry(e.target.value)}
-              onFocus={() => setIsVereinFocused(true)}
-              onBlur={() => setTimeout(() => setIsVereinFocused(false), 100)}
-            />
-            {showVereineSuggestions && (
-              <div className="suggestions-box">
-                {filteredVereinSuggestions.map((v) => (
-                  <div key={v.name} onMouseDown={() => setVereinEntry(v.name)}>
-                    {v.name}
-                  </div>
-                ))}
+        <div className="center">
+          <div className="around-inputs">
+            <div className="input-with-suggestion">
+              <div className="input-with-label">
+                Vorname
+                <input
+                  placeholder="Vorname"
+                  value={firstnameEntry}
+                  onChange={(e) => setFirstnameEntry(e.target.value)}
+                />
               </div>
-            )}
-          </div>
+            </div>
+            <div className="input-with-suggestion">
+              <div className="input-with-label">
+                Nachname
+                <input
+                  placeholder="Nachname"
+                  value={lastnameEntry}
+                  onChange={(e) => setLastnameEntry(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="input-with-suggestion">
+              <div className="input-with-label">
+                Verein
+                <input
+                  placeholder="Verein"
+                  value={vereinEntry}
+                  onChange={(e) => setVereinEntry(e.target.value)}
+                  onFocus={() => setIsVereinFocused(true)}
+                  onBlur={() =>
+                    setTimeout(() => setIsVereinFocused(false), 100)
+                  }
+                />
+              </div>
+              {showVereineSuggestions && (
+                <div className="around-suggestion">
+                  <div className="suggestions-box">
+                    {filteredVereinSuggestions.map((v) => (
+                      <div
+                        key={v.name}
+                        onMouseDown={() => setVereinEntry(v.name)}
+                      >
+                        {v.name}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
-          <div className="input-with-suggestion">
-            <input
-              placeholder="Gewichstklasse"
-              type="number"
-              value={gewichtsklasseEntry}
-              onChange={(e) => setGewichtsklasseEntry(e.target.valueAsNumber)}
-              onFocus={() => setIsGewichtFocused(true)}
-              onBlur={() => setTimeout(() => setIsGewichtFocused(false), 100)}
-            />
-            {showGewichtsSuggestions && (
-              <div className="suggestions-box">
-                {filteredGewichtsSuggestions.map((g) => (
-                  <div
-                    key={g.klasse}
-                    onMouseDown={() =>
-                      setGewichtsklasseEntry(
-                        parseInt(g.klasse.replace("Kg", ""), 10),
-                      )
-                    }
-                  >
-                    {g.klasse}
-                  </div>
-                ))}
+            <div className="input-with-suggestion">
+              <div className="input-with-label">
+                Gewichtsklasse
+                <input
+                  placeholder="Gewichstklasse"
+                  type="number"
+                  value={gewichtsklasseEntry}
+                  onChange={(e) =>
+                    setGewichtsklasseEntry(e.target.valueAsNumber)
+                  }
+                  onFocus={() => setIsGewichtFocused(true)}
+                  onBlur={() =>
+                    setTimeout(() => setIsGewichtFocused(false), 100)
+                  }
+                />
               </div>
-            )}
-          </div>
+              {showGewichtsSuggestions && (
+                <div className="around-suggestion">
+                  <div className="suggestions-box">
+                    {filteredGewichtsSuggestions.map((g) => (
+                      <div
+                        key={g.klasse}
+                        onMouseDown={() =>
+                          setGewichtsklasseEntry(
+                            parseInt(g.klasse.replace("Kg", ""), 10),
+                          )
+                        }
+                      >
+                        {g.klasse}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
-          <div className="input-with-suggestion">
-            <input
-              placeholder="Altersklasse"
-              type="number"
-              value={altersklasseEntry}
-              onChange={(e) => setAltersklasseEntry(e.target.valueAsNumber)}
-              onFocus={() => setIsAlterFocused(true)}
-              onBlur={() => setTimeout(() => setIsAlterFocused(false), 100)}
-            />
-            {showAltersklassenSuggestions && (
-              <div className="suggestions-box">
-                {filteredAltersklassen.map((a) => (
-                  <div
-                    key={a.klasse}
-                    onMouseDown={() =>
-                      setAltersklasseEntry(
-                        parseInt(a.klasse.replace("U", ""), 10),
-                      )
-                    }
-                  >
-                    {a.klasse}
-                  </div>
-                ))}
+            <div className="input-with-suggestion">
+              <div className="input-with-label">
+                Altersklasse
+                <input
+                  placeholder="Altersklasse"
+                  type="number"
+                  value={altersklasseEntry}
+                  onChange={(e) => setAltersklasseEntry(e.target.valueAsNumber)}
+                  onFocus={() => setIsAlterFocused(true)}
+                  onBlur={() => setTimeout(() => setIsAlterFocused(false), 100)}
+                />
               </div>
-            )}
+              {showAltersklassenSuggestions && (
+                <div className="around-suggestion">
+                  <div className="suggestions-box">
+                    {filteredAltersklassen.map((a) => (
+                      <div
+                        key={a.klasse}
+                        onMouseDown={() =>
+                          setAltersklasseEntry(
+                            parseInt(a.klasse.replace("U", ""), 10),
+                          )
+                        }
+                      >
+                        {a.klasse}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-        <button type="submit">Hinzufügen</button>
+        <div className="center">
+          <button className="submit-button" type="submit">
+            Hinzufügen
+          </button>
+        </div>
       </form>
 
       {notAllError && <p>Bitte alle Felder ausfüllen</p>}
@@ -309,13 +355,38 @@ export default function AddPage() {
       <div>
         {fighters.map((f) => (
           <div key={`${f.firstname}-${f.lastname}`}>
-            <h3>{f.firstname}</h3>
-            <h3>{f.lastname}</h3>
-            <p>{f.verein.name}</p>
-            <p>{f.altersklasse.klasse}</p>
-            <p>{f.gewichtsklasse.klasse}</p>
-            <button onClick={() => editFighter(f.firstname, f.lastname, f.verein, f.gewichtsklasse, f.altersklasse)}>Bearbeiten</button>
-            <button onClick={() => removeFighter(f.firstname, f.lastname, f.verein, f.altersklasse, f.gewichtsklasse)}>Löschen</button>
+            <h3>
+              {f.firstname} {f.lastname}
+            </h3>
+            <p>Verein: {f.verein.name}</p>
+            <p>Altersklasse: {f.altersklasse.klasse}</p>
+            <p>Gewichtsklasse: -{f.gewichtsklasse.klasse}</p>
+            <button
+              onClick={() =>
+                editFighter(
+                  f.firstname,
+                  f.lastname,
+                  f.verein,
+                  f.gewichtsklasse,
+                  f.altersklasse,
+                )
+              }
+            >
+              Bearbeiten
+            </button>
+            <button
+              onClick={() =>
+                removeFighter(
+                  f.firstname,
+                  f.lastname,
+                  f.verein,
+                  f.altersklasse,
+                  f.gewichtsklasse,
+                )
+              }
+            >
+              Löschen
+            </button>
           </div>
         ))}
       </div>
