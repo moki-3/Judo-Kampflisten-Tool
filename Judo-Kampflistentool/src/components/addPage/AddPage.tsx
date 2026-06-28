@@ -130,6 +130,7 @@ export default function AddPage() {
       gewichtsklasseEntry === 0
     ) {
       setNotAllError(true);
+      setTimeout(() => setNotAllError(false), 5000)
       return;
     }
 
@@ -218,6 +219,8 @@ export default function AddPage() {
     setGewichtsklasseEntry(parseInt(gewicht.klasse.replace("Kg", ""), 10));
     setAltersklasseEntry(parseInt(alter.klasse.replace("U", ""), 10));
   };
+
+  
 
   return (
     <>
@@ -349,44 +352,53 @@ export default function AddPage() {
           </button>
         </div>
       </form>
+      <div className="center">
+        {notAllError && <p className="error-p">Bitte alle Felder ausfüllen!</p>}
+      </div>
 
-      {notAllError && <p>Bitte alle Felder ausfüllen</p>}
-
-      <div>
+      <div className="around-fighter-list">
         {fighters.map((f) => (
-          <div key={`${f.firstname}-${f.lastname}`}>
+          <div
+            key={`${f.firstname}-${f.lastname}`}
+            className="fighter-list-entry"
+          >
             <h3>
               {f.firstname} {f.lastname}
             </h3>
-            <p>Verein: {f.verein.name}</p>
-            <p>Altersklasse: {f.altersklasse.klasse}</p>
-            <p>Gewichtsklasse: -{f.gewichtsklasse.klasse}</p>
-            <button
-              onClick={() =>
-                editFighter(
-                  f.firstname,
-                  f.lastname,
-                  f.verein,
-                  f.gewichtsklasse,
-                  f.altersklasse,
-                )
-              }
-            >
-              Bearbeiten
-            </button>
-            <button
-              onClick={() =>
-                removeFighter(
-                  f.firstname,
-                  f.lastname,
-                  f.verein,
-                  f.altersklasse,
-                  f.gewichtsklasse,
-                )
-              }
-            >
-              Löschen
-            </button>
+            <div className="fighter-data">
+              <p>Verein: {f.verein.name}</p>
+              <p>Altersklasse: {f.altersklasse.klasse}</p>
+              <p>Gewichtsklasse: -{f.gewichtsklasse.klasse}</p>
+            </div>
+            <div className="fighter-entry-buttons">
+              <button className="edit-button"
+                onClick={() =>
+                  editFighter(
+                    f.firstname,
+                    f.lastname,
+                    f.verein,
+                    f.gewichtsklasse,
+                    f.altersklasse,
+                  )
+                  
+                }
+              >
+                Bearbeiten
+              </button>
+              <button className="delete-button"
+                onClick={() =>
+                  removeFighter(
+                    f.firstname,
+                    f.lastname,
+                    f.verein,
+                    f.altersklasse,
+                    f.gewichtsklasse,
+                  )
+                }
+              >
+                Löschen
+              </button>
+            </div>
           </div>
         ))}
       </div>

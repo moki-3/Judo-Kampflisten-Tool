@@ -1,3 +1,7 @@
+body {
+  font-family: sans-serif;
+}
+
 form {
   display: flex;
   text-align: center;
@@ -8,11 +12,16 @@ form {
 .submit-button {
   width: 200px;
   font-size: 20px;
-  background-color: greenyellow;
+  background-color: rgb(144, 214, 133);
   border: 1px black solid;
   border-radius: 1rem;
   transition: all 0.3s ease;
   color: black;
+}
+
+.submit-button:hover{
+  background-color: green;
+  cursor: pointer;
 }
 
 .center {
@@ -46,6 +55,13 @@ form {
   background: white;
   z-index: 999;
   color: black;
+  border-radius: 1rem;
+
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(8.7px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .suggestions-box > div {
@@ -66,6 +82,13 @@ form {
   font-size: 16px;
   box-sizing: border-box;
   text-align: center;
+  padding: 4px;
+  border-radius: 1rem;
+  border: 1px solid black;
+}
+
+.error-p{
+  color: red;
 }
 
 .around-suggestion {
@@ -74,15 +97,108 @@ form {
   align-items: center;
 }
 
-@media screen and (max-width: 800px) {
+.around-fighter-list{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* background-color: green; */
+  flex-direction: column;
+  margin: 1rem;
+}
+
+.fighter-list-entry{
+  width: 80%;
+  max-width: 800px;
+  /* background-color: red; */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0px;
+  margin: 1rem;
+  border: 1px solid black;
+  border-radius: 2rem;
+  padding: 1rem;
+}
+
+.fighter-list-entry h3{
+padding: 0px;
+margin: 0px;
+}
+
+.fighter-list-entry div{
+  margin: 0px;
+  padding: 0px;
+}
+
+.fighter-data{
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  text-align: center;
+}
+
+.fighter-entry-buttons{
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+}
+
+.fighter-entry-buttons button{
+  width: 100px;
+  font-size: 16px;
+  text-align: center;
+  padding: 0.3rem;
+  border: 1px solid black;
+  border-radius: 1rem;
+  color: black;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.edit-button{
+  background-color: rgb(241, 195, 109);
+}
+
+.edit-button:hover{
+  background-color: orange;
+}
+
+.delete-button{
+  background-color: rgb(235, 80, 80);
+}
+
+.delete-button:hover{
+  background-color: red;
+}
+
+
+@media screen and (max-width: 1160px) {
   .around-inputs {
     flex-direction: column;
   }
-}
 
-@media screen and (min-width: 800px) {
-  .submit-button:hover {
-    transform: scale(1.1) translateY(-10px) translateX(-10px);
-    box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.6);
+  .fighter-data{
+    flex-direction: column;
+    gap: 0rem;
+    padding: 1rem !important;
+  }
+
+  .fighter-data p{
+    margin: 5px;
   }
 }
+
+@media screen and (min-width: 1160px) {
+  .submit-button:hover {
+    /* transform: scale(1.1) translateY(-10px) translateX(-10px); */
+    /* box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.6); */
+    transform: scale(1.1) translateY(-10px);
+    cursor: pointer;
+  }
+
+  .fighter-entry-buttons button:hover{
+    transform: scale(1.1) translateY(-10px);
+    cursor: pointer;
+  }
+}
+
