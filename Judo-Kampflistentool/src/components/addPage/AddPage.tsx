@@ -1,6 +1,6 @@
-import type { InsHTMLAttributes } from "react";
+// import type { InsHTMLAttributes } from "react";
 import "./addPage.css";
-import { use, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 
 interface Verein {
   name: string;

@@ -1,13 +1,11 @@
-import AddPage from "./components/addPage/AddPage"
-import SearchInput from "./components/tests/InputWithSuggestionTest"
+import NewAddPage from "./components/addPage/newAddpage"
+import CreateFights from "./components/createFights/CreateFights"
 
 function App() {
-  
-
   return (
     <>
-      <AddPage />
-      {/* <SearchInput /> */}
+      <NewAddPage />
+      <CreateFights />
     </>
   )
 }
