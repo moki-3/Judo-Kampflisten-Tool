@@ -27,6 +27,10 @@ function fighterDetails(fighter: Fighter): string {
   return `${fighter.verein} · U${fighter.altersklasse} · -${fighter.gewichtsklasse}Kg`;
 }
 
+function csvField(value: string): string {
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
 export default function CreateFights() {
   const [fighters, setFighters] = useState<Fighter[]>(loadFighters);
   const [fights, setFights] = useState<Fight[]>(loadFights);
@@ -75,10 +79,48 @@ export default function CreateFights() {
     if (!leftSelection || !rightSelection || !canSaveFight) return;
     setFights((current) => [
       ...current,
-      { left: leftSelection, right: rightSelection },
+      {
+        left: leftSelection,
+        right: rightSelection,
+        altersklasse: leftSelection.altersklasse,
+        gewichtsklasse: leftSelection.gewichtsklasse,
+      },
     ]);
     setLeftSelection(null);
     setRightSelection(null);
+  };
+
+  const updateFightClass = (
+    index: number,
+    field: "altersklasse" | "gewichtsklasse",
+    value: string,
+  ) => {
+    setFights((current) =>
+      current.map((fight, fightIndex) =>
+        fightIndex === index ? { ...fight, [field]: value } : fight,
+      ),
+    );
+  };
+
+  const exportFights = () => {
+    const rows = fights.map((fight) => [
+        fighterName(fight.left),
+        fight.left.verein,
+        fighterName(fight.right),
+        fight.right.verein,
+        `U${fight.altersklasse ?? fight.left.altersklasse}`,
+        `${fight.gewichtsklasse ?? fight.left.gewichtsklasse}Kg`,
+      ]);
+    const csv = rows.map((row) => row.map(csvField).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "kaempfe.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   const renderFighterList = (
@@ -127,7 +169,7 @@ export default function CreateFights() {
         <>
           <div className="fight-picker-layout">
             <section className="fight-picker-column">
-              <h3>Linker Kämpfer</h3>
+              <h3>1. Kämpfer</h3>
               <input
                 aria-label="Linken Kämpfer suchen"
                 className="fighter-picker-search"
@@ -150,7 +192,7 @@ export default function CreateFights() {
             </section>
 
             <section className="fight-picker-column">
-              <h3>Rechter Kämpfer</h3>
+              <h3>3. Kämpfer</h3>
               <input
                 aria-label="Rechten Kämpfer suchen"
                 className="fighter-picker-search"
@@ -201,6 +243,56 @@ export default function CreateFights() {
               <span>{fighterName(fight.left)}</span>
               <strong>gegen</strong>
               <span>{fighterName(fight.right)}</span>
+              <div className="saved-fight-classes">
+                <label>
+                  Altersklasse:
+                  {fight.left.altersklasse === fight.right.altersklasse ? (
+                    <strong>U{fight.left.altersklasse}</strong>
+                  ) : (
+                    <select
+                      aria-label={`Altersklasse für ${fighterName(fight.left)} gegen ${fighterName(fight.right)}`}
+                      value={fight.altersklasse ?? fight.left.altersklasse}
+                      onChange={(event) =>
+                        updateFightClass(index, "altersklasse", event.target.value)
+                      }
+                    >
+                      {[fight.left.altersklasse, fight.right.altersklasse].map(
+                        (altersklasse) => (
+                          <option key={altersklasse} value={altersklasse}>
+                            U{altersklasse}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  )}
+                </label>
+                <label>
+                  Gewichtsklasse:
+                  {fight.left.gewichtsklasse === fight.right.gewichtsklasse ? (
+                    <strong>-{fight.left.gewichtsklasse}Kg</strong>
+                  ) : (
+                    <select
+                      aria-label={`Gewichtsklasse für ${fighterName(fight.left)} gegen ${fighterName(fight.right)}`}
+                      value={fight.gewichtsklasse ?? fight.left.gewichtsklasse}
+                      onChange={(event) =>
+                        updateFightClass(
+                          index,
+                          "gewichtsklasse",
+                          event.target.value,
+                        )
+                      }
+                    >
+                      {[fight.left.gewichtsklasse, fight.right.gewichtsklasse].map(
+                        (gewichtsklasse) => (
+                          <option key={gewichtsklasse} value={gewichtsklasse}>
+                            -{gewichtsklasse}Kg
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  )}
+                </label>
+              </div>
               <button
                 aria-label={`Kämpferpaar ${fighterName(fight.left)} gegen ${fighterName(fight.right)} löschen`}
                 className="delete-button"
@@ -215,6 +307,13 @@ export default function CreateFights() {
               </button>
             </div>
           ))}
+          <button
+            className="submit-button fight-export-button"
+            type="button"
+            onClick={exportFights}
+          >
+            Kämpfe als CSV exportieren
+          </button>
         </section>
       )}
     </section>

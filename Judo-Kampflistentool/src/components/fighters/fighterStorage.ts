@@ -9,6 +9,8 @@ export interface Fighter {
 export interface Fight {
   left: Fighter;
   right: Fighter;
+  altersklasse?: string;
+  gewichtsklasse?: string;
 }
 
 export const FIGHTERS_STORAGE_KEY = "judo-kampflistentool-fighters";
@@ -63,7 +65,13 @@ export function saveFighters(fighters: Fighter[]): void {
 function isFight(value: unknown): value is Fight {
   if (typeof value !== "object" || value === null) return false;
   const fight = value as Record<string, unknown>;
-  return isFighter(fight.left) && isFighter(fight.right);
+  return (
+    isFighter(fight.left) &&
+    isFighter(fight.right) &&
+    (fight.altersklasse === undefined || typeof fight.altersklasse === "string") &&
+    (fight.gewichtsklasse === undefined ||
+      typeof fight.gewichtsklasse === "string")
+  );
 }
 
 export function loadFights(): Fight[] {

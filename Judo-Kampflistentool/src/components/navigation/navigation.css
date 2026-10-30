@@ -1,0 +1,42 @@
+.app-header {
+  background-color: #17324d;
+}
+
+.app-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.app-navigation-link {
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-navigation-link:hover,
+.app-navigation-link[aria-current="page"] {
+  background-color: #315576;
+}
+
+.app-navigation-link:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .app-navigation {
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+
+  .app-navigation-link {
+    padding: 0.65rem 0.75rem;
+    text-align: center;
+  }
+}

@@ -1,402 +1,295 @@
-// import type { InsHTMLAttributes } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import "./addPage.css";
-import { useState, useMemo } from "react";
+import {
+  loadFighters,
+  saveFighters,
+  type Fighter,
+} from "../fighters/fighterStorage";
 
-interface Verein {
-  name: string;
+type FieldName = keyof Fighter;
+
+interface Suggestion {
+  value: string;
+  label: string;
 }
 
-interface Altersklasse {
-  klasse: string;
-}
+const fields: { name: FieldName; placeholder: string; type?: string }[] = [
+  { name: "firstname", placeholder: "Vorname" },
+  { name: "lastname", placeholder: "Nachname" },
+  { name: "verein", placeholder: "Verein" },
+  {
+    name: "gewichtsklasse",
+    placeholder: "Gewichtsklasse",
+    type: "number",
+  },
+  {
+    name: "altersklasse",
+    placeholder: "Altersklasse",
+    type: "number",
+  },
+];
 
-interface Gewichtsklasse {
-  klasse: string;
-}
-
-interface Fighter {
-  firstname: string;
-  lastname: string;
-  verein: Verein;
-  altersklasse: Altersklasse;
-  gewichtsklasse: Gewichtsklasse;
-}
+const emptyEntry: Fighter = {
+  firstname: "",
+  lastname: "",
+  verein: "",
+  gewichtsklasse: "",
+  altersklasse: "",
+};
 
 export default function AddPage() {
-  const [vereine, setVereine] = useState<Verein[]>([]);
-  const [altersklassen, setAltersklassen] = useState<Altersklasse[]>([]);
-  const [gewichtsklassen, setGewichtsklassen] = useState<Gewichtsklasse[]>([]);
-  const [fighters, setFighters] = useState<Fighter[]>([]);
+  const [entries, setEntries] = useState<Fighter[]>(loadFighters);
+  const [entry, setEntry] = useState<Fighter>(emptyEntry);
+  const [focusedField, setFocusedField] = useState<FieldName | null>(null);
+  const [activeSuggestion, setActiveSuggestion] = useState(0);
+  const [editingEntry, setEditingEntry] = useState<Fighter | null>(null);
+  const firstNameInputRef = useRef<HTMLInputElement>(null);
 
-  const addFighter = (newFighter: Fighter) => {
-    setFighters((prev) =>
-      prev.some(
-        (f) =>
-          f.firstname === newFighter.firstname &&
-          f.lastname === newFighter.lastname &&
-          f.verein.name === newFighter.verein.name &&
-          f.altersklasse.klasse === newFighter.altersklasse.klasse &&
-          f.gewichtsklasse.klasse === newFighter.gewichtsklasse.klasse,
-      )
-        ? prev
-        : [...prev, newFighter],
-    );
-  };
+  useEffect(() => saveFighters(entries), [entries]);
 
-  const removeFighter = (
-    firstname: string,
-    lastname: string,
-    verein: Verein,
-    altersklasse: Altersklasse,
-    gewichtsklasse: Gewichtsklasse,
-  ) => {
-    setFighters((prev) =>
-      prev.filter(
-        (f) =>
-          !(
-            f.firstname === firstname &&
-            f.lastname === lastname &&
-            f.verein.name === verein.name &&
-            f.altersklasse.klasse === altersklasse.klasse &&
-            f.gewichtsklasse.klasse === gewichtsklasse.klasse
-          ),
-      ),
-    );
-  };
+  const isEntryComplete =
+    fields.every(({ name }) => entry[name].trim() !== "") &&
+    Number.isFinite(Number(entry.gewichtsklasse)) &&
+    Number(entry.gewichtsklasse) !== 0 &&
+    Number.isFinite(Number(entry.altersklasse)) &&
+    Number(entry.altersklasse) !== 0;
 
-  const addAltersklasse = (alter: number) => {
-    const newAltersklasse: Altersklasse = {
-      klasse: "U" + alter,
+  const suggestionsByField = useMemo(() => {
+    const suggestions: Record<FieldName, Suggestion[]> = {
+      firstname: [],
+      lastname: [],
+      verein: [],
+      gewichtsklasse: [],
+      altersklasse: [],
     };
 
-    setAltersklassen((prev) =>
-      prev.some((a) => a.klasse === newAltersklasse.klasse)
-        ? prev
-        : [...prev, newAltersklasse],
-    );
-  };
+    for (const field of fields) {
+      const uniqueSuggestions = new Map<string, Suggestion>();
+      for (const fighter of entries) {
+        const value = fighter[field.name];
+        if (!uniqueSuggestions.has(value)) {
+          const label =
+            field.name === "gewichtsklasse"
+              ? `${value}Kg`
+              : field.name === "altersklasse"
+                ? `U${value}`
+                : value;
+          uniqueSuggestions.set(value, { value, label });
+        }
+      }
 
-  const deleteAltersklasse = (alter: number) => {
-    const filterAlter = "U" + alter;
-    setAltersklassen(altersklassen.filter((a) => a.klasse !== filterAlter));
-  };
-
-  const addGewichtsklasse = (gewicht: number) => {
-    const newGewichtsklasse: Gewichtsklasse = {
-      klasse: gewicht + "Kg",
-    };
-
-    setGewichtsklassen((prev) =>
-      prev.some((g) => g.klasse === newGewichtsklasse.klasse)
-        ? prev
-        : [...prev, newGewichtsklasse],
-    );
-  };
-
-  const deleteGewichtsklasse = (gewicht: number) => {
-    const deleteGewicht = gewicht + "Kg";
-    setGewichtsklassen(
-      gewichtsklassen.filter((g) => g.klasse !== deleteGewicht),
-    );
-  };
-
-  const addVerein = (vereinsName: string) => {
-    const newVerein: Verein = {
-      name: vereinsName,
-    };
-
-    setVereine((prev) =>
-      prev.some((v) => v.name === newVerein.name) ? prev : [...prev, newVerein],
-    );
-  };
-
-  const deleteVerein = (vereinsName: string) => {
-    setVereine(vereine.filter((v) => v.name !== vereinsName));
-  };
-
-  const [firstnameEntry, setFirstnameEntry] = useState("");
-  const [lastnameEntry, setLastnameEntry] = useState("");
-  const [vereinEntry, setVereinEntry] = useState("");
-  const [altersklasseEntry, setAltersklasseEntry] = useState(0);
-  const [gewichtsklasseEntry, setGewichtsklasseEntry] = useState(0);
-  const [notAllError, setNotAllError] = useState(false);
-
-  const add = () => {
-    if (
-      !firstnameEntry.trim() ||
-      !lastnameEntry.trim() ||
-      !vereinEntry.trim() ||
-      altersklasseEntry === 0 ||
-      gewichtsklasseEntry === 0
-    ) {
-      setNotAllError(true);
-      setTimeout(() => setNotAllError(false), 5000)
-      return;
+      const query = entry[field.name].toLocaleLowerCase();
+      suggestions[field.name] = [...uniqueSuggestions.values()].filter(
+        (suggestion) => suggestion.label.toLocaleLowerCase().includes(query),
+      );
     }
 
-    setNotAllError(false);
+    return suggestions;
+  }, [entries, entry]);
 
-    const tmpVerein: Verein = { name: vereinEntry };
-    const tmpAltersklasse: Altersklasse = { klasse: "U" + altersklasseEntry };
-    const tmpGewichtsklasse: Gewichtsklasse = {
-      klasse: gewichtsklasseEntry + "Kg",
-    };
-
-    addVerein(vereinEntry);
-    addGewichtsklasse(gewichtsklasseEntry);
-    addAltersklasse(altersklasseEntry);
-
-    const tmpFighter: Fighter = {
-      firstname: firstnameEntry,
-      lastname: lastnameEntry,
-      verein: tmpVerein,
-      altersklasse: tmpAltersklasse,
-      gewichtsklasse: tmpGewichtsklasse,
-    };
-
-    addFighter(tmpFighter);
-
-    setAltersklasseEntry(0);
-    setFirstnameEntry("");
-    setGewichtsklasseEntry(0);
-    setLastnameEntry("");
-    setVereinEntry("");
+  const updateField = (name: FieldName, value: string) => {
+    setEntry((current) => ({ ...current, [name]: value }));
+    setActiveSuggestion(0);
   };
 
-  /*
-    ich mache nicht, dass Vereine, Altersklassen und Gewichtsklassen manuell
-    hinzufügt, sondern die werden automatisch zu den listen hinzugefügt, wenn 
-    es sie bei einem fighter hinzugefügt werden.
-  */
-
-  const [isVereinFocused, setIsVereinFocused] = useState(false);
-  const [isGewichtFocused, setIsGewichtFocused] = useState(false);
-  const [isAlterFocused, setIsAlterFocused] = useState(false);
-
-  const filteredVereinSuggestions = useMemo(() => {
-    if (!vereinEntry) return vereine;
-    return vereine.filter((v) =>
-      v.name.toLowerCase().includes(vereinEntry.toLowerCase()),
-    );
-  }, [vereinEntry]);
-  const showVereineSuggestions =
-    isVereinFocused && filteredVereinSuggestions.length > 0;
-
-  const filteredGewichtsSuggestions = useMemo(() => {
-    if (!gewichtsklasseEntry) return gewichtsklassen;
-    return gewichtsklassen.filter((g) =>
-      g.klasse.toLowerCase().includes(gewichtsklasseEntry + ""),
-    );
-  }, [gewichtsklasseEntry]);
-  const showGewichtsSuggestions =
-    isGewichtFocused && filteredGewichtsSuggestions.length > 0;
-
-  const filteredAltersklassen = useMemo(() => {
-    if (!altersklasseEntry) return altersklassen;
-    return altersklassen.filter((a) =>
-      a.klasse.toLowerCase().includes(altersklasseEntry + ""),
-    );
-  }, [altersklasseEntry]);
-  const showAltersklassenSuggestions =
-    isAlterFocused && filteredAltersklassen.length > 0;
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    add();
+  const selectSuggestion = (name: FieldName, suggestion: Suggestion) => {
+    updateField(name, suggestion.value);
+    setFocusedField(null);
   };
 
-  const editFighter = (
-    firstname: string,
-    lastname: string,
-    verein: Verein,
-    gewicht: Gewichtsklasse,
-    alter: Altersklasse,
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+    name: FieldName,
   ) => {
-    removeFighter(firstname, lastname, verein, alter, gewicht);
-    setFirstnameEntry(firstname);
-    setLastnameEntry(lastname);
-    setVereinEntry(verein.name);
-    setGewichtsklasseEntry(parseInt(gewicht.klasse.replace("Kg", ""), 10));
-    setAltersklasseEntry(parseInt(alter.klasse.replace("U", ""), 10));
+    const suggestions = suggestionsByField[name];
+    if (focusedField !== name || suggestions.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveSuggestion((current) => (current + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveSuggestion(
+        (current) => (current - 1 + suggestions.length) % suggestions.length,
+      );
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      selectSuggestion(
+        name,
+        suggestions[Math.min(activeSuggestion, suggestions.length - 1)],
+      );
+    }
   };
 
-  
+  const addEntry = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!isEntryComplete) return;
+
+    const newEntry: Fighter = {
+      firstname: entry.firstname.trim(),
+      lastname: entry.lastname.trim(),
+      verein: entry.verein.trim(),
+      gewichtsklasse: String(Number(entry.gewichtsklasse)),
+      altersklasse: String(Number(entry.altersklasse)),
+    };
+
+    setEntries((current) =>
+      current.some(
+        (fighter) =>
+          fighter.firstname === newEntry.firstname &&
+          fighter.lastname === newEntry.lastname &&
+          fighter.verein === newEntry.verein &&
+          fighter.gewichtsklasse === newEntry.gewichtsklasse &&
+          fighter.altersklasse === newEntry.altersklasse,
+      )
+        ? current
+        : [...current, newEntry],
+    );
+    if (editingEntry) {
+      setEditingEntry(null);
+    }
+    setEntry(emptyEntry);
+    setFocusedField(null);
+    firstNameInputRef.current?.focus();
+  };
+
+  const editEntry = (fighter: Fighter) => {
+    setEntries((current) => current.filter((item) => item !== fighter));
+    setEntry(fighter);
+    setEditingEntry(fighter);
+  };
+
+  const removeEntry = (fighter: Fighter) => {
+    setEntries((current) => current.filter((item) => item !== fighter));
+    if (editingEntry === fighter) {
+      setEditingEntry(null);
+      setEntry(emptyEntry);
+    }
+  };
 
   return (
     <>
-      <form onSubmit={handleSubmit}>
-        <h3>Neue/n Kämpfer/in hinzufügen</h3>
+      <form onSubmit={addEntry}>
+        <h3>Neue*n Kämpfer*in hinzufügen</h3>
         <div className="center">
           <div className="around-inputs">
-            <div className="input-with-suggestion">
-              <div className="input-with-label">
-                Vorname
-                <input
-                  placeholder="Vorname"
-                  value={firstnameEntry}
-                  onChange={(e) => setFirstnameEntry(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="input-with-suggestion">
-              <div className="input-with-label">
-                Nachname
-                <input
-                  placeholder="Nachname"
-                  value={lastnameEntry}
-                  onChange={(e) => setLastnameEntry(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="input-with-suggestion">
-              <div className="input-with-label">
-                Verein
-                <input
-                  placeholder="Verein"
-                  value={vereinEntry}
-                  onChange={(e) => setVereinEntry(e.target.value)}
-                  onFocus={() => setIsVereinFocused(true)}
-                  onBlur={() =>
-                    setTimeout(() => setIsVereinFocused(false), 100)
-                  }
-                />
-              </div>
-              {showVereineSuggestions && (
-                <div className="around-suggestion">
-                  <div className="suggestions-box">
-                    {filteredVereinSuggestions.map((v) => (
-                      <div
-                        key={v.name}
-                        onMouseDown={() => setVereinEntry(v.name)}
-                      >
-                        {v.name}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {fields.map(({ name, placeholder, type }) => {
+              const suggestions = suggestionsByField[name];
+              const showSuggestions =
+                focusedField === name && suggestions.length > 0;
 
-            <div className="input-with-suggestion">
-              <div className="input-with-label">
-                Gewichtsklasse
-                <input
-                  placeholder="Gewichstklasse"
-                  type="number"
-                  value={gewichtsklasseEntry}
-                  onChange={(e) =>
-                    setGewichtsklasseEntry(e.target.valueAsNumber)
-                  }
-                  onFocus={() => setIsGewichtFocused(true)}
-                  onBlur={() =>
-                    setTimeout(() => setIsGewichtFocused(false), 100)
-                  }
-                />
-              </div>
-              {showGewichtsSuggestions && (
-                <div className="around-suggestion">
-                  <div className="suggestions-box">
-                    {filteredGewichtsSuggestions.map((g) => (
-                      <div
-                        key={g.klasse}
-                        onMouseDown={() =>
-                          setGewichtsklasseEntry(
-                            parseInt(g.klasse.replace("Kg", ""), 10),
-                          )
-                        }
-                      >
-                        {g.klasse}
+              return (
+                <div className="input-with-suggestion" key={name}>
+                  <input
+                    ref={name === "firstname" ? firstNameInputRef : undefined}
+                    aria-autocomplete="list"
+                    aria-expanded={showSuggestions}
+                    aria-label={placeholder}
+                    autoComplete="off"
+                    placeholder={placeholder}
+                    type={type ?? "text"}
+                    value={entry[name]}
+                    onChange={(event) => updateField(name, event.target.value)}
+                    onFocus={() => {
+                      setFocusedField(name);
+                      setActiveSuggestion(0);
+                    }}
+                    onBlur={() => setFocusedField(null)}
+                    onKeyDown={(event) => handleKeyDown(event, name)}
+                  />
+                  {showSuggestions && (
+                    <div className="around-suggestion">
+                      <div className="suggestions-box" role="listbox">
+                        {suggestions.map((suggestion, index) => (
+                          <div
+                            aria-selected={index === activeSuggestion}
+                            className={
+                              index === activeSuggestion
+                                ? "suggestion-option suggestion-option-active"
+                                : "suggestion-option"
+                            }
+                            key={suggestion.value}
+                            role="option"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => selectSuggestion(name, suggestion)}
+                          >
+                            {suggestion.label}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-
-            <div className="input-with-suggestion">
-              <div className="input-with-label">
-                Altersklasse
-                <input
-                  placeholder="Altersklasse"
-                  type="number"
-                  value={altersklasseEntry}
-                  onChange={(e) => setAltersklasseEntry(e.target.valueAsNumber)}
-                  onFocus={() => setIsAlterFocused(true)}
-                  onBlur={() => setTimeout(() => setIsAlterFocused(false), 100)}
-                />
-              </div>
-              {showAltersklassenSuggestions && (
-                <div className="around-suggestion">
-                  <div className="suggestions-box">
-                    {filteredAltersklassen.map((a) => (
-                      <div
-                        key={a.klasse}
-                        onMouseDown={() =>
-                          setAltersklasseEntry(
-                            parseInt(a.klasse.replace("U", ""), 10),
-                          )
-                        }
-                      >
-                        {a.klasse}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+              );
+            })}
           </div>
         </div>
         <div className="center">
-          <button className="submit-button" type="submit">
-            Hinzufügen
+          <button
+            className="submit-button"
+            type="submit"
+            disabled={!isEntryComplete}
+          >
+            {editingEntry ? "Speichern" : "Hinzufügen"}
           </button>
         </div>
       </form>
-      <div className="center">
-        {notAllError && <p className="error-p">Bitte alle Felder ausfüllen!</p>}
-      </div>
 
       <div className="around-fighter-list">
-        {fighters.map((f) => (
+        {entries.map((fighter) => (
           <div
-            key={`${f.firstname}-${f.lastname}`}
+            key={`${fighter.firstname}-${fighter.lastname}-${fighter.verein}-${fighter.altersklasse}-${fighter.gewichtsklasse}`}
             className="fighter-list-entry"
           >
             <h3>
-              {f.firstname} {f.lastname}
+              {fighter.firstname} {fighter.lastname}
             </h3>
             <div className="fighter-data">
-              <p>Verein: {f.verein.name}</p>
-              <p>Altersklasse: {f.altersklasse.klasse}</p>
-              <p>Gewichtsklasse: -{f.gewichtsklasse.klasse}</p>
+              <p>{fighter.verein} • U{fighter.altersklasse} • -{fighter.gewichtsklasse}Kg</p>
             </div>
             <div className="fighter-entry-buttons">
-              <button className="edit-button"
-                onClick={() =>
-                  editFighter(
-                    f.firstname,
-                    f.lastname,
-                    f.verein,
-                    f.gewichtsklasse,
-                    f.altersklasse,
-                  )
-                  
-                }
+              <button
+                className="edit-button"
+                type="button"
+                onClick={() => editEntry(fighter)}
               >
-                Bearbeiten
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  fill="currentColor"
+                  className="bi bi-pencil-square"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                  />
+                </svg>
               </button>
-              <button className="delete-button"
-                onClick={() =>
-                  removeFighter(
-                    f.firstname,
-                    f.lastname,
-                    f.verein,
-                    f.altersklasse,
-                    f.gewichtsklasse,
-                  )
-                }
+              <button
+                className="delete-button"
+                type="button"
+                onClick={() => removeEntry(fighter)}
               >
-                Löschen
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  fill="currentColor"
+                  className="bi bi-trash3"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
+                </svg>
               </button>
             </div>
           </div>
