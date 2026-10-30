@@ -1,5 +1,6 @@
 .app-header {
-  background-color: #17324d;
+  background-color: var(--color-surface);
+  border-bottom: 5px solid var(--color-border);
 }
 
 .app-navigation {
@@ -14,18 +15,22 @@
 .app-navigation-link {
   padding: 0.7rem 1rem;
   border-radius: 0.5rem;
-  color: white;
+  color: var(--color-border);
   font-weight: 600;
   text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .app-navigation-link:hover,
 .app-navigation-link[aria-current="page"] {
-  background-color: #315576;
+  background-color: var(--color-border);
+  color: var(--color-surface);
 }
 
 .app-navigation-link:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--color-border);
   outline-offset: 2px;
 }
 

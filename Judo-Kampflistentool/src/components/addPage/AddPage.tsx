@@ -248,16 +248,19 @@ export default function AddPage() {
             key={`${fighter.firstname}-${fighter.lastname}-${fighter.verein}-${fighter.altersklasse}-${fighter.gewichtsklasse}`}
             className="fighter-list-entry"
           >
-            <h3>
-              {fighter.firstname} {fighter.lastname}
-            </h3>
-            <div className="fighter-data">
-              <p>{fighter.verein} • U{fighter.altersklasse} • -{fighter.gewichtsklasse}Kg</p>
+            <div className="fighter-info">
+              <h3>
+                {fighter.firstname} {fighter.lastname}
+              </h3>
+              <div className="fighter-data">
+                <p>{fighter.verein} • U{fighter.altersklasse} • -{fighter.gewichtsklasse}Kg</p>
+              </div>
             </div>
             <div className="fighter-entry-buttons">
               <button
                 className="edit-button"
                 type="button"
+                aria-label={`${fighter.firstname} ${fighter.lastname} bearbeiten`}
                 onClick={() => editEntry(fighter)}
               >
                 <svg
@@ -278,6 +281,7 @@ export default function AddPage() {
               <button
                 className="delete-button"
                 type="button"
+                aria-label={`${fighter.firstname} ${fighter.lastname} löschen`}
                 onClick={() => removeEntry(fighter)}
               >
                 <svg

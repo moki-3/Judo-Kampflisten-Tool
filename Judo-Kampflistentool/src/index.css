@@ -1,0 +1,31 @@
+:root {
+  font-family: sans-serif;
+  color: #24211b;
+  background: #f5f0df;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-surface: rgb(222, 210, 162);
+  --color-surface-muted: rgb(235, 235, 235);
+  --color-border: rgb(119, 16, 16);
+  --color-text-muted: rgb(83, 83, 83);
+  --color-page: #f5f0df;
+  --color-danger: #771010;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-family: sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

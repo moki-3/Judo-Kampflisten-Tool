@@ -3,14 +3,18 @@
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  margin: 2rem auto;
-  padding: 1rem;
   max-width: 1200px;
+  margin: 2rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 5px solid var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
 }
 
 .create-fights h2,
 .create-fights h3 {
   margin: 0;
+  color: var(--color-border);
   text-align: center;
 }
 
@@ -27,13 +31,24 @@
   align-items: stretch;
   gap: 0.75rem;
   min-width: 0;
+  padding: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-page);
 }
 
 .fighter-picker-search {
+  width: 100%;
   padding: 0.65rem 0.8rem;
-  border: 1px solid #777;
-  border-radius: 0.75rem;
-  font-size: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-muted);
+  color: inherit;
+}
+
+.fighter-picker-search:focus {
+  outline: 3px solid rgba(119, 16, 16, 0.2);
+  outline-offset: 1px;
 }
 
 .fighter-picker-list {
@@ -43,8 +58,9 @@
   max-height: 320px;
   overflow-y: auto;
   padding: 0.5rem;
-  border: 1px solid #bbb;
+  border: 2px solid var(--color-border);
   border-radius: 0.75rem;
+  background-color: var(--color-surface);
 }
 
 .fighter-picker-option {
@@ -53,41 +69,52 @@
   align-items: flex-start;
   gap: 0.2rem;
   padding: 0.7rem;
-  border: 1px solid #ccc;
+  border: 2px solid transparent;
   border-radius: 0.5rem;
-  background: white;
-  color: black;
+  background-color: var(--color-surface-muted);
+  color: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .fighter-picker-option:hover,
 .fighter-picker-option-selected {
-  border-color: #367b2f;
-  background: #e6f4e4;
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.fighter-picker-option:focus-visible {
+  outline: 2px solid var(--color-border);
+  outline-offset: 2px;
 }
 
 .fighter-picker-option span,
 .fighter-picker-selected,
 .fighter-picker-empty {
-  color: #555;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
 }
 
 .fighter-picker-note {
-  color: #9b3434 !important;
+  color: var(--color-danger) !important;
 }
 
 .fighter-picker-warning {
   margin: 0;
-  color: #b42318;
+  color: var(--color-danger);
+  font-weight: 600;
+  text-align: center;
 }
 
 .fighter-picker-selected {
   margin: 0;
 }
 
-.fight-save-button {
+.fight-save-button,
+.fight-export-button {
   min-height: 2.75rem;
 }
 
@@ -106,8 +133,9 @@
   flex-wrap: wrap;
   gap: 1rem;
   padding: 0.75rem;
-  border: 1px solid #bbb;
+  border: 2px solid var(--color-border);
   border-radius: 0.75rem;
+  background-color: var(--color-page);
 }
 
 .saved-fight-classes {
@@ -125,24 +153,41 @@
 
 .saved-fight-classes select {
   padding: 0.3rem 0.5rem;
-  border: 1px solid #777;
+  border: 2px solid var(--color-border);
   border-radius: 0.4rem;
-  background: white;
+  background-color: var(--color-surface-muted);
   color: inherit;
-  font: inherit;
+}
+
+.saved-fight-classes select:focus-visible {
+  outline: 3px solid rgba(119, 16, 16, 0.2);
+  outline-offset: 1px;
 }
 
 .saved-fight .delete-button {
   padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+  color: var(--color-border);
+  cursor: pointer;
+}
+
+.saved-fight .delete-button:hover {
+  background-color: var(--color-border);
+  color: var(--color-page);
 }
 
 .fight-export-button {
   align-self: center;
-  min-height: 2.75rem;
 }
 
 @media (max-width: 700px) {
   .fight-picker-layout {
     grid-template-columns: 1fr;
+  }
+
+  .saved-fight {
+    gap: 0.75rem;
   }
 }
